@@ -1,10 +1,8 @@
-import mongoose from "mongoose";
-import { request, type Request, type Response } from "express";
-import UserModel from "../config/schema";
-
+import { type Request, type Response } from "express";
+import { UserModel } from "../config/schema";
 export const loginController = async (req: Request, res: Response) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
     if (!email || !password) {
       return res
         .status(400)
@@ -17,18 +15,14 @@ export const loginController = async (req: Request, res: Response) => {
     if (user.password !== password) {
       return res.status(400).json({ message: "wrong password" });
     }
-    return res.status(200).json({
-      success: true,
-      data: {
-        user: {
-          id: user._id,
-          username: user.username,
-          email: user.email,
-          subscriptionType: user.subscriptionType,
-          subscriptionStatus: user.subscriptionStatus,
-        },
-      },
-    });
+    req.session.user = {
+      id: user._id.toString(),
+      username: user.username,
+      email: user.email,
+      subscriptionType: user?.subscriptionType,
+      subscriptionStatus: user?.subscriptionStatus,
+    };
+    return res.status(200).json({ success: true });
   } catch (err: any) {
     console.log(err.message);
   }
@@ -50,7 +44,7 @@ export const signupController = async (req: Request, res: Response) => {
       success: true,
       data: {
         user: {
-          id: savedUser._id,
+          id: savedUser._id.toString(),
           username: savedUser.username,
           email: savedUser.email,
           subscriptionType: savedUser.subscriptionType,
@@ -61,4 +55,21 @@ export const signupController = async (req: Request, res: Response) => {
   } catch (err: any) {
     console.log(err.message);
   }
+};
+
+export const meController = (req: Request, res: Response) => {
+  if (req.session && req.session.user) {
+    return res.status(200).json(req.session.user);
+  }
+  return res.status(401).json({ success: false, message: "Not authenticated" });
+};
+
+export const logoutController = (req: Request, res: Response) => {
+  req.session.destroy((err) => {
+    if (err) {
+      return res.status(500).json({ message: "Failed to logout" });
+    }
+    res.clearCookie("connect.sid");
+    return res.status(200).json({ success: true, message: "user logged out" });
+  });
 };
