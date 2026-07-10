@@ -25,7 +25,7 @@ app.use(
     saveUninitialized: true,
     cookie: {
       secure: false, // Set to true if your server is running on HTTPS
-      maxAge: 60 * 60 * 1000, // 24 hours
+      maxAge: 60 * 60 * 1000,
     },
   }),
 );

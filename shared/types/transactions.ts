@@ -4,6 +4,7 @@ export type TransactionType = "DEBIT" | "CREDIT";
 export interface FullTransaction {
   id: string;
   accountId: string;
+  transferId?: string; // Links this transaction back to its parent transfer, if applicable
 
   // Amounts
   amount: number;

@@ -3,7 +3,7 @@ import type { Request, Response, NextFunction } from "express";
 declare module "express-session" {
   interface SessionData {
     user: {
-      id: string | any; // Supports MongoDB ObjectId
+      id: string | any;
       username: string;
       email: string;
       subscriptionType: string | null | undefined;

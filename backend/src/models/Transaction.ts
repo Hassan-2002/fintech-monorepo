@@ -19,6 +19,10 @@ const TransactionSchema = new Schema(
       type: Number,
       required: true,
     },
+    transferId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Transfer",
+    },
     currency: {
       type: String,
       required: true,
